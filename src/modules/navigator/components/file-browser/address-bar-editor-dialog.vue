@@ -1001,6 +1001,26 @@ function revealActiveEntry(): void {
   emit('reveal', revealTarget.parentPath, revealTarget.entryPath);
 }
 
+async function tryRunQueryAsCommand(): Promise<boolean> {
+  const command = query.value.trim();
+
+  if (command === '' || props.currentPath === '') {
+    return false;
+  }
+
+  try {
+    // Returns true when the command was found and launched
+    return await invoke<boolean>('run_address_bar_command', {
+      command,
+      workingDirectory: props.currentPath,
+    });
+  }
+  catch (error) {
+    console.error('Address bar command failed:', error);
+    return false;
+  }
+}
+
 async function maybeHandleNavigatorPaneShortcut(event: KeyboardEvent): Promise<boolean> {
   const goUpKeys = shortcutsStore.getShortcutKeys('goUpDirectory');
 
@@ -1119,6 +1139,16 @@ async function handleInputKeydown(event: KeyboardEvent): Promise<void> {
       return;
     }
 
+    // Explorer-like behavior: text that is not an existing path is run as a command
+    if (mode.value === 'entry' && query.value.trim() !== '') {
+      const launched = await tryRunQueryAsCommand();
+
+      if (launched) {
+        isOpen.value = false;
+        return;
+      }
+    }
+
     await openActiveEntry();
     return;
   }
@@ -1192,7 +1222,20 @@ async function open(modeToOpen: AddressBarEditorMode): Promise<void> {
     await refreshSuggestions(query.value, 'preserve');
   });
 
-  await moveAddressBarInputCaretToEndAfterPaint(initialQuery);
+  await selectAddressBarInputTextAfterPaint(initialQuery);
+}
+
+async function selectAddressBarInputTextAfterPaint(expectedQuery: string): Promise<void> {
+  await nextTick();
+  requestAnimationFrame(() => {
+    const inputElement = getAddressBarInputElement();
+
+    if (!inputElement || inputElement.value !== expectedQuery) {
+      return;
+    }
+
+    inputElement.select();
+  });
 }
 
 async function moveAddressBarInputCaretToEndAfterPaint(expectedQuery: string): Promise<void> {

@@ -2,6 +2,7 @@
 // License: GNU GPLv3 or later. See the license file in the project root for more information.
 // Copyright © 2021 - present Aleksey Hoffman. All rights reserved.
 
+mod address_bar_command;
 mod app_dirs;
 mod app_updater;
 mod archive;
@@ -313,6 +314,7 @@ pub fn run() {
         .plugin(tauri_plugin_drag::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .invoke_handler(tauri::generate_handler![
+            address_bar_command::run_address_bar_command,
             app_dirs::get_app_dirs,
             configure_webview_hide_pdf_more_settings,
             get_launch_context,
