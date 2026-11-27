@@ -171,10 +171,11 @@ function sortEntries(entries: DirEntry[]): DirEntry[] {
   });
 }
 
-function isSamePath(first: string, second: string): boolean {
-  const stripTrailingSeparators = (value: string) =>
-    normalizePath(value).replace(/[\\/]+$/, '').toLowerCase();
+function stripTrailingSeparators(value: string): string {
+  return normalizePath(value).replace(/[\\/]+$/, '').toLowerCase();
+}
 
+function isSamePath(first: string, second: string): boolean {
   return stripTrailingSeparators(first) === stripTrailingSeparators(second);
 }
 
@@ -613,7 +614,7 @@ onUnmounted(() => {
       @input="editHasError = false"
       @keydown="handleEditKeydown"
       @blur="stopInlineEdit"
-    />    
+    >
     <Tooltip>
       <TooltipTrigger as-child>
         <Button
@@ -662,7 +663,6 @@ onUnmounted(() => {
     </Teleport>
   </div>
 </template>
-
 
 <style scoped>
 .address-bar {
@@ -715,13 +715,13 @@ onUnmounted(() => {
 .address-bar__suggestions {
   position: fixed;
   z-index: 100;
-  overflow-y: auto;
   max-height: 320px;
   padding: 4px;
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-md);
   background-color: hsl(var(--background));
-  box-shadow: 0 8px 24px hsl(0 0% 0% / 25%);
+  box-shadow: 0 8px 24px hsl(0deg 0% 0% / 25%);
+  overflow-y: auto;
 }
 
 .address-bar__suggestion {
